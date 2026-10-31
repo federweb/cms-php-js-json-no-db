@@ -1,2 +1,7 @@
 # Runtime state written by the backend (hashed client IPs of recent logins)
 data/login_attempts.json
+
+# Contact form module: credentials (SMTP password, HMAC secret), personal data and runtime counters
+data/contact_config.json*
+data/contact_requests.json*
+data/contact_guard.json*

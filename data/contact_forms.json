@@ -1,0 +1,71 @@
+{
+    "auto_increment": 2,
+    "rows": [
+        {
+            "name": "Contatti",
+            "slug": "contatti",
+            "active": true,
+            "css_class": "",
+            "submit_label": "Invia",
+            "fields": [
+                {
+                    "name": "nome",
+                    "label": "Nome e cognome",
+                    "type": "text",
+                    "required": true,
+                    "maxlength": 0,
+                    "placeholder": "",
+                    "regex": "",
+                    "options": [],
+                    "css_class": "",
+                    "help": ""
+                },
+                {
+                    "name": "email",
+                    "label": "Email",
+                    "type": "email",
+                    "required": true,
+                    "maxlength": 0,
+                    "placeholder": "",
+                    "regex": "",
+                    "options": [],
+                    "css_class": "",
+                    "help": ""
+                },
+                {
+                    "name": "messaggio",
+                    "label": "Messaggio",
+                    "type": "textarea",
+                    "required": true,
+                    "maxlength": 3000,
+                    "placeholder": "",
+                    "regex": "",
+                    "options": [],
+                    "css_class": "",
+                    "help": ""
+                },
+                {
+                    "name": "privacy",
+                    "label": "Ho letto l'informativa sulla privacy",
+                    "type": "checkbox",
+                    "required": true,
+                    "maxlength": 0,
+                    "placeholder": "",
+                    "regex": "",
+                    "options": [],
+                    "css_class": "",
+                    "help": ""
+                }
+            ],
+            "recipients": "info@federweb.com",
+            "subject": "Nuova richiesta dal sito: [form_name]",
+            "body": "Hai ricevuto una nuova richiesta dal modulo [form_name] del sito [site_name].\n\n[all_fields]\n\nPagina: [page_url]",
+            "spam_terms": "viagra\ncasino\ncrypto\nseo services\nloan offer\nhttp\nwww",
+            "max_links": 1,
+            "success_message": "Grazie, il tuo messaggio è stato inviato. Ti risponderemo il prima possibile.",
+            "updated_at": "2026-10-31T08:49:31+00:00",
+            "created_at": "2026-10-31T08:49:31+00:00",
+            "id": 1
+        }
+    ]
+}

@@ -27,7 +27,7 @@ declare(strict_types=1);
  * The backend also refuses "admin" and any password shorter than
  * CMS_ADMIN_PASSWORD_MIN_LENGTH, checked at login against what was typed.
  */
-const CMS_ADMIN_PASSWORD = '';
+const CMS_ADMIN_PASSWORD = '$2y$10$hcFYWFLCcVHbvEIKRx40jOj5tY.4pXVWAUVusphT8BhVLLPUahPui';
 const CMS_ADMIN_PASSWORD_MIN_LENGTH = 12;
 
 /** Backend session name and idle timeout (seconds). */

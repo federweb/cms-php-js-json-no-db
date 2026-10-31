@@ -652,6 +652,12 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action']
     }
 }
 
+/* ---- Contact forms module (external component, folder contactform/) ------ */
+if ($authenticated && is_file(__DIR__ . '/contactform/admin.php')) {
+    require_once __DIR__ . '/contactform/admin.php';
+    cf_admin_dispatch(); // handles the contact_* POST actions and the CSV export
+}
+
 /* =========================================================================
  * VIEW HELPERS
  * ====================================================================== */
@@ -928,6 +934,10 @@ tr:hover td{background:var(--bg)}
         <div class="group">Content</div>
         <a href="<?= b_link(['p' => 'media']) ?>"<?= b_active('media') ?>>Media</a>
         <a href="<?= b_link(['p' => 'sitemap']) ?>"<?= b_active('sitemap') ?>>Sitemap &amp; SEO</a>
+        <?php if (is_file(__DIR__ . '/contactform/admin.php')): ?>
+        <div class="group">Modules</div>
+        <a href="<?= b_link(['p' => 'contact']) ?>"<?= b_active('contact') ?>>Contact forms</a>
+        <?php endif; ?>
 
         <div class="group">Session</div>
         <a href="<?= e(cms_site_url()) ?>/" target="_blank" rel="noopener">View site &nearr;</a>
@@ -1753,6 +1763,15 @@ case 'media':
         <?php if ($files === []): ?><p class="muted">No media uploaded yet.</p><?php endif; ?>
     </div>
 <?php
+    break;
+
+/* =========================================================================
+ * CONTACT FORMS (module in contactform/)
+ * ====================================================================== */
+case 'contact':
+    if (function_exists('cf_admin_render')) {
+        cf_admin_render();
+    }
     break;
 
 /* =========================================================================
