@@ -5,3 +5,4 @@ data/login_attempts.json
 data/contact_config.json*
 data/contact_requests.json*
 data/contact_guard.json*
+PhpMailer/*
