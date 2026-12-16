@@ -667,6 +667,33 @@ function b_link(array $params): string
     return 'backend.php' . ($params !== [] ? '?' . e(http_build_query($params)) : '');
 }
 
+/**
+ * Does the page output an <h1>? Pages with PHP code (helpers that print the
+ * heading) are rendered first, so the check sees what the visitor sees.
+ */
+function b_page_has_h1(array $p): bool
+{
+    $html = (string)($p['html'] ?? '');
+    if (preg_match('/<h1[\s>]/i', $html)) {
+        return true;
+    }
+    if (!str_contains($html, '<?')) {
+        return false;
+    }
+
+    $context = $GLOBALS['cms_context'] ?? null;
+    $status  = $GLOBALS['cms_http_status'] ?? null;
+    cms_set_context($p, (string)($p['lang'] ?? Languages::defaultCode()));
+    try {
+        $out = cms_render_code($html, ['page' => $p, 'lang' => (string)($p['lang'] ?? '')]);
+    } finally {
+        $GLOBALS['cms_context'] = $context;
+        $GLOBALS['cms_http_status'] = $status;
+    }
+
+    return (bool)preg_match('/<h1[\s>]/i', $out);
+}
+
 function b_active(string $key): string
 {
     global $page;
@@ -1035,7 +1062,7 @@ case 'dashboard':
                 if (trim((string)$p['meta_description']) === '') { $why[] = 'no meta description'; }
                 if (mb_strlen(Seo::title($p)) > 65) { $why[] = 'title longer than 65 chars'; }
                 if (trim((string)$p['html']) === '') { $why[] = 'empty content'; }
-                if (!preg_match('/<h1[\s>]/i', (string)$p['html']) && ($p['status'] ?? '') === 'published') {
+                if (($p['status'] ?? '') === 'published' && !b_page_has_h1($p)) {
                     $why[] = 'no <h1> found';
                 }
                 if ($why === []) { continue; }
