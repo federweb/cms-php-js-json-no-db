@@ -122,11 +122,11 @@ const CMS_HEAD_COMPONENTS = [
         'label'      => 'UIkit 3',
         'preconnect' => 'https://cdn.jsdelivr.net',
         'css' => [
-            ['href' => 'https://cdn.jsdelivr.net/npm/uikit@3.21.7/dist/css/uikit.min.css'],
+            ['href' => 'https://cdn.jsdelivr.net/npm/uikit@3.25.33/dist/css/uikit.min.css'],
         ],
         'js' => [
-            ['src' => 'https://cdn.jsdelivr.net/npm/uikit@3.21.7/dist/js/uikit.min.js', 'position' => 'body', 'defer' => true],
-            ['src' => 'https://cdn.jsdelivr.net/npm/uikit@3.21.7/dist/js/uikit-icons.min.js', 'position' => 'body', 'defer' => true],
+            ['src' => 'https://cdn.jsdelivr.net/npm/uikit@3.25.33/dist/js/uikit.min.js', 'position' => 'body', 'defer' => true],
+            ['src' => 'https://cdn.jsdelivr.net/npm/uikit@3.25.33/dist/js/uikit-icons.min.js', 'position' => 'body', 'defer' => true],
         ],
     ],
 

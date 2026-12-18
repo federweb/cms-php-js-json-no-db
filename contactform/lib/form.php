@@ -76,15 +76,11 @@ final class CfHandler
                 $errors[$f['name']] = $error;
             }
             if ($error === null && $disp !== '' && $meta['reply_to'] === null && $f['type'] === 'email') {
-                $name = '';
-                foreach ((array)$form['fields'] as $g) {
-                    if ($g['type'] === 'text' && ($display[$g['name']] ?? '') !== '') {
-                        $name = mb_substr($display[$g['name']], 0, 80);
-                        break;
-                    }
-                }
-                $meta['reply_to'] = [$disp, $name];
+                $meta['reply_to'] = [$disp, ''];
             }
+        }
+        if ($meta['reply_to'] !== null) {
+            $meta['reply_to'][1] = self::visitorName($form, $display);
         }
 
         // 5. Forbidden terms / link flood on every value.
@@ -193,6 +189,68 @@ final class CfHandler
         return [$s, $s, $error];
     }
 
+    /**
+     * Text fields recognised by their name as the visitor's name, mapped to the
+     * HTML autocomplete token: "nome" + "cognome" become given-name +
+     * family-name; a lone "nome" (e.g. labelled "Nome e cognome") stays "name".
+     *
+     * @param  array<int,array<string,mixed>> $fields
+     * @return array<string,string> field name => autocomplete token, in form order
+     */
+    public static function nameRoles(array $fields): array
+    {
+        static $given  = ['nome', 'first_name', 'firstname', 'given_name', 'vorname'];
+        static $family = ['cognome', 'last_name', 'lastname', 'surname', 'family_name', 'nachname'];
+        static $full   = ['name', 'full_name', 'fullname', 'nome_cognome', 'nominativo'];
+
+        $roles     = [];
+        $hasFamily = false;
+        foreach ($fields as $f) {
+            if ((string)($f['type'] ?? '') !== 'text') {
+                continue;
+            }
+            $n = strtolower((string)($f['name'] ?? ''));
+            if (in_array($n, $family, true)) {
+                $roles[$n] = 'family-name';
+                $hasFamily = true;
+            } elseif (in_array($n, $given, true)) {
+                $roles[$n] = 'given-name';
+            } elseif (in_array($n, $full, true)) {
+                $roles[$n] = 'name';
+            }
+        }
+        if (!$hasFamily) {
+            $roles = array_map(static fn(string $r): string => $r === 'given-name' ? 'name' : $r, $roles);
+        }
+        return $roles;
+    }
+
+    /**
+     * Display name for Reply-To: the name fields joined in form order; without
+     * any, the first filled text field (the old behaviour).
+     *
+     * @param array<string,mixed>  $form
+     * @param array<string,string> $display
+     */
+    private static function visitorName(array $form, array $display): string
+    {
+        $parts = [];
+        foreach (array_keys(self::nameRoles((array)$form['fields'])) as $n) {
+            if (($display[$n] ?? '') !== '') {
+                $parts[] = $display[$n];
+            }
+        }
+        if ($parts === []) {
+            foreach ((array)$form['fields'] as $f) {
+                if ($f['type'] === 'text' && ($display[$f['name']] ?? '') !== '') {
+                    $parts[] = $display[$f['name']];
+                    break;
+                }
+            }
+        }
+        return mb_substr(implode(' ', $parts), 0, 80);
+    }
+
     private static function validDate(string $s): bool
     {
         $d = DateTime::createFromFormat('!Y-m-d', $s);
@@ -292,8 +350,10 @@ final class CfRenderer
         $h .= '<input type="hidden" name="cf_form" value="' . e($slug) . '">' . "\n";
         $h .= '<input type="hidden" name="cf_token" value="' . e(CfGuard::token($slug, $cfg)) . '">' . "\n";
 
+        $roles = CfHandler::nameRoles((array)$form['fields']);
         foreach ((array)$form['fields'] as $f) {
-            $h .= self::field($slug, $f, $state['values'][$f['name']] ?? null, $state['errors'][$f['name']] ?? null);
+            $h .= self::field($slug, $f, $state['values'][$f['name']] ?? null, $state['errors'][$f['name']] ?? null,
+                $roles[$f['name']] ?? '');
         }
 
         // Honeypot checkbox: moved off-screen (not display:none, which bots detect),
@@ -309,7 +369,7 @@ final class CfRenderer
     }
 
     /** @param array<string,mixed> $f */
-    private static function field(string $slug, array $f, mixed $value, ?string $error): string
+    private static function field(string $slug, array $f, mixed $value, ?string $error, string $autocomplete = ''): string
     {
         $type  = (string)$f['type'];
         $name  = (string)$f['name'];
@@ -389,7 +449,7 @@ final class CfRenderer
                 'url'    => ['url', ' inputmode="url"'],
                 'number' => ['text', ' inputmode="decimal"'],
                 'date'   => ['date', ''],
-                default  => ['text', ''],
+                default  => ['text', $autocomplete !== '' ? ' autocomplete="' . e($autocomplete) . '"' : ''],
             };
             $h .= '<input class="cf__input cf__input--' . $type . '" type="' . $htmlType . '" id="' . e($id) . '" name="' . e($input)
                 . '" value="' . e($val) . '"' . ($type === 'date' ? '' : ' maxlength="' . $max . '"') . $phAttr . $extraAttrs . $common . '>';

@@ -77,6 +77,10 @@ The only inline style is the one that moves the honeypot off-screen.
    CSV cells that start with `= + - @` are prefixed so spreadsheets do not run them.
 8. **Mail**: the sender is always the configured account, the visitor email only goes in `Reply-To`,
    subject and names are stripped of line breaks, placeholders are expanded in a single pass.
+   The `Reply-To` display name comes from the text fields named as name fields (`nome`, `cognome`,
+   `name`, `first_name`, `last_name`, `surname`, `vorname`, `nachname`, ...), joined in form order;
+   the same names get `autocomplete="given-name"` / `"family-name"` (a lone `nome` gets `"name"`).
+   Forms without them fall back to the first filled text field.
 9. **Backend**: CSRF token on every write, regex and addresses validated when the form is saved.
 10. No file uploads and no auto-reply to the visitor, on purpose (both are classic abuse vectors).
 

@@ -60,10 +60,17 @@ final class CfMail
      */
     public static function map(array $form, array $data, array $meta): array
     {
+        $types = [];
+        foreach ((array)($form['fields'] ?? []) as $f) {
+            $types[(string)($f['name'] ?? '')] = (string)($f['type'] ?? '');
+        }
         $map   = [];
         $text  = [];
         $html  = [];
         foreach ($data as $d) {
+            if (($types[$d['name']] ?? '') === 'date') {
+                $d['value'] = self::italianDate($d['value']);
+            }
             $map[$d['name']] = $d['value'];
             $value  = $d['value'] === '' ? '-' : $d['value'];
             $text[] = $d['label'] . ': ' . (str_contains($value, "\n") ? "\n" . $value : $value);
@@ -72,11 +79,18 @@ final class CfMail
         $map['all_fields']      = implode("\n", $text);
         $map['all_fields_html'] = implode('<br><br>', $html);
         $map['form_name']       = (string)$form['name'];
-        $map['date']            = date('Y-m-d H:i');
+        $map['date']            = date('d/m/Y H:i');
         $map['ip']              = (string)($meta['ip'] ?? '');
         $map['page_url']        = (string)($meta['page_url'] ?? '');
         $map['site_name']       = (string)Settings::get('site_name', '');
         return $map;
+    }
+
+    /** "2026-12-16" -> "16/12/2026"; anything else is returned unchanged. */
+    private static function italianDate(string $iso): string
+    {
+        $d = DateTime::createFromFormat('!Y-m-d', $iso);
+        return $d !== false && $d->format('Y-m-d') === $iso ? $d->format('d/m/Y') : $iso;
     }
 
     /* ---- delivery ------------------------------------------------------------------- */
